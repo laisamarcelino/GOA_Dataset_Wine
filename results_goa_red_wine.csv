@@ -1,0 +1,11 @@
+seed,n_samples,n_features_total,n_features_selected,best_fitness,baseline_cv_acc,subset_holdout_acc,subset_cv_acc,selected_indices,selected_features
+1,1599,11,4,0.3401136363636364,0.5603502188868043,0.6625,0.5709818636647904,"3,6,9,10","residual sugar,total sulfur dioxide,sulphates,alcohol"
+2,1599,11,4,0.3401136363636364,0.5603502188868043,0.6625,0.5709818636647904,"3,6,9,10","residual sugar,total sulfur dioxide,sulphates,alcohol"
+3,1599,11,7,0.36363636363636365,0.5603502188868043,0.6666666666666666,0.5547217010631645,"0,1,2,5,8,9,10","fixed acidity,volatile acidity,citric acid,free sulfur dioxide,pH,sulphates,alcohol"
+4,1599,11,4,0.3401136363636364,0.5603502188868043,0.6625,0.5459662288930581,"3,4,9,10","residual sugar,chlorides,sulphates,alcohol"
+5,1599,11,4,0.3401136363636364,0.5603502188868043,0.6625,0.5709818636647904,"3,6,9,10","residual sugar,total sulfur dioxide,sulphates,alcohol"
+6,1599,11,6,0.3507954545454546,0.5603502188868043,0.6708333333333333,0.5647279549718575,"0,3,4,6,9,10","fixed acidity,residual sugar,chlorides,total sulfur dioxide,sulphates,alcohol"
+7,1599,11,5,0.35107954545454545,0.5603502188868043,0.6604166666666667,0.5428392745465916,"1,2,6,7,10","volatile acidity,citric acid,total sulfur dioxide,density,alcohol"
+8,1599,11,5,0.35107954545454545,0.5603502188868043,0.6604166666666667,0.5428392745465916,"1,2,6,7,10","volatile acidity,citric acid,total sulfur dioxide,density,alcohol"
+9,1599,11,7,0.35801136363636354,0.5603502188868043,0.6729166666666667,0.5647279549718575,"2,3,4,6,7,9,10","citric acid,residual sugar,chlorides,total sulfur dioxide,density,sulphates,alcohol"
+10,1599,11,5,0.35107954545454545,0.5603502188868043,0.6604166666666667,0.5272045028142589,"1,2,5,7,10","volatile acidity,citric acid,free sulfur dioxide,density,alcohol"
