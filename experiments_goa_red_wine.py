@@ -5,12 +5,11 @@
 #
 # Usa as funções já definidas em goa_wine_custom.py:
 #   - ALPHA
-#   - make_classifier
+#   - make_classifier  (configuração final: RF 100 árvores, max_depth=10)
 #   - make_objective
 #   - goa_optimize
 #
-# MODO DEV: parâmetros leves (poucas execuções, cv=3).
-# PARA TESTES REAIS: aumentar N_RUNS, epoch, pop_size e, se quiser, cv=5.
+# CONFIGURAÇÃO ATUAL: testes reais, com cv=5 e N_RUNS moderado.
 
 import numpy as np
 import pandas as pd
@@ -31,13 +30,13 @@ def run_single(seed: int):
 
       1) Carrega o dataset.
       2) Faz split train/val fixo (holdout).
-      3) Calcula baseline com todos os atributos (cv=3).
+      3) Calcula baseline com todos os atributos (cv=5).
       4) Cria função objetivo com base no holdout.
       5) Roda o GOA com a seed informada.
       6) Decodifica o subconjunto de atributos.
       7) Calcula:
          - acurácia no holdout com subconjunto
-         - acurácia em validação cruzada (cv=3) com subconjunto
+         - acurácia em validação cruzada (cv=5) com subconjunto
 
     Retorna um dicionário com todas as métricas.
     """
@@ -50,7 +49,6 @@ def run_single(seed: int):
     n_samples, n_features = X.shape
 
     # 2. Holdout fixo (mesmo split para todas as runs)
-    #    random_state fixo para comparabilidade.
     X_train, X_val, y_train, y_val = train_test_split(
         X,
         y,
@@ -59,24 +57,23 @@ def run_single(seed: int):
         stratify=y,
     )
 
-    # 3. Baseline com todos os atributos (cv=3)
+    # 3. Baseline com todos os atributos (cv=5)
     clf_full = make_classifier()
-    base_scores = cross_val_score(clf_full, X, y, cv=3, scoring="accuracy")
+    base_scores = cross_val_score(clf_full, X, y, cv=5, scoring="accuracy")
     baseline_cv_acc = base_scores.mean()
 
     # 4. Função objetivo baseada no holdout
     obj_func = make_objective(X_train, X_val, y_train, y_val, alpha=ALPHA)
 
-    # 5. Rodar GOA (parâmetros leves aqui)
+    # 5. Rodar GOA (parâmetros moderados: epoch=50, pop_size=15)
     best_pos, best_fit = goa_optimize(
         obj_func=obj_func,
         dim=n_features,
         lb=0.0,
         ub=1.0,
-        # PARA TESTES REAIS: aumentar epoch e pop_size aqui,
-        # por exemplo:
-        # epoch=200,
-        # pop_size=30,
+        # Se quiser buscar mais forte:
+        # epoch=150,
+        # pop_size=25,
         seed=seed,
     )
 
@@ -98,9 +95,11 @@ def run_single(seed: int):
     clf_sub.fit(Xtr_sel, y_train)
     subset_holdout_acc = clf_sub.score(Xval_sel, y_val)
 
-    # 8. Acurácia com subconjunto em CV (cv=3) - métrica "oficial" pro relatório
+    # 8. Acurácia com subconjunto em CV (cv=5) - métrica principal pro relatório
     clf_cv = make_classifier()
-    subset_cv_scores = cross_val_score(clf_cv, X[:, mask], y, cv=3, scoring="accuracy")
+    subset_cv_scores = cross_val_score(
+        clf_cv, X[:, mask], y, cv=5, scoring="accuracy"
+    )
     subset_cv_acc = subset_cv_scores.mean()
 
     return {
@@ -119,8 +118,8 @@ def run_single(seed: int):
 
 def main():
     # Quantas execuções queremos?
-    # MODO DEV: 5–10 execuções.
-    # PARA TESTES REAIS: 20, 30 ou mais (depende do tempo disponível).
+    # Testes reais: 10–20 execuções.
+    # Aqui mantemos 10 por custo; se der, pode subir para 15 ou 20.
     N_RUNS = 10
 
     seeds = list(range(1, N_RUNS + 1))
@@ -143,7 +142,7 @@ def main():
 
     print("\nResultados salvos em 'results_goa_red_wine.csv'\n")
 
-    print("Resumo das execuções (cv=3):")
+    print("Resumo das execuções (cv=5):")
     print("  baseline_cv_acc médio     :", df_results["baseline_cv_acc"].mean())
     print("  subset_cv_acc médio       :", df_results["subset_cv_acc"].mean())
     print("  nº médio de atributos sel.:", df_results["n_features_selected"].mean())

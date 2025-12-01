@@ -7,8 +7,10 @@
 #   - "winequality-red.csv" na mesma pasta
 #   - separador: vírgula (",")
 #
-# MODO ATUAL: configuração leve para desenvolvimento (rápida).
-# PARA TESTES REAIS: veja os comentários marcados ao longo do código.
+# CONFIGURAÇÃO ATUAL: testes reais, ainda com custo moderado.
+# - RandomForest mais robusto (100 árvores, max_depth=10)
+# - Baseline com cv=5
+# - GOA com epoch=50, pop_size=15
 
 import numpy as np
 import pandas as pd
@@ -27,19 +29,16 @@ def make_classifier():
     """
     Classificador base: pipeline (padronização + RandomForest).
 
-    MODO DEV (rápido):
-      - poucas árvores (n_estimators=50)
-      - profundidade limitada (max_depth=10)
-
-    PARA TESTES REAIS:
-      - aumente n_estimators (ex.: 100 ou 200)
-      - opcional: remover ou aumentar max_depth
+    Configuração final para testes reais:
+      - n_estimators=100
+      - max_depth=10 (limitado para controlar custo)
+      - n_jobs=-1 para usar todos os cores disponíveis
     """
     clf = make_pipeline(
         StandardScaler(),
         RandomForestClassifier(
-            n_estimators=50,    # MODO DEV
-            max_depth=10,       # MODO DEV
+            n_estimators=100,
+            max_depth=10,
             random_state=42,
             n_jobs=-1,
         ),
@@ -55,16 +54,15 @@ def make_objective(X_train, X_val, y_train, y_val, alpha=ALPHA):
       - vetor contínuo em [0,1]^d
       - limiar 0.5 para gerar máscara booleana de atributos
 
-    Avaliação (MODO DEV):
-      - usa um único holdout fixo (train/val)
+    Avaliação:
+      - usa um holdout fixo (train/val)
       - a cada chamada:
           1) seleciona colunas pelo mask
           2) treina o classificador no train
           3) mede acurácia no val
 
-    PARA TESTES REAIS:
-      - se quiser algo mais robusto, pode trocar o holdout por uma
-        validação cruzada k-fold dentro desta função (voltar a usar cross_val_score).
+    Para experimentos ainda mais robustos, você poderia substituir o holdout por
+    validação cruzada interna, mas isso aumentaria bastante o custo computacional.
     """
 
     n_features = X_train.shape[1]
@@ -104,8 +102,8 @@ def goa_optimize(
     dim,
     lb=0.0,
     ub=1.0,
-    epoch=50,      # MODO DEV: poucas iterações
-    pop_size=15,   # MODO DEV: população menor
+    epoch=50,      # testes reais: ainda moderado
+    pop_size=15,   # testes reais: população pequena para controlar o tempo
     c_max=1.0,
     c_min=0.00004,
     f=0.5,
@@ -115,13 +113,13 @@ def goa_optimize(
     """
     Implementação simples do GOA contínuo em [lb, ub]^dim.
 
-    MODO DEV:
-      - epoch=50, pop_size=15 → bem mais leve.
+    Configuração sugerida para testes reais:
+      - epoch=50
+      - pop_size=15
 
-    PARA TESTES REAIS:
-      - aumentar epoch (ex.: 150–200)
-      - aumentar pop_size (ex.: 25–30)
-      - sabendo que o custo cresce aproximadamente com (epoch * pop_size).
+    Se desejar uma busca mais intensa (custo maior), pode aumentar:
+      - epoch para ~150–200
+      - pop_size para ~25–30
     """
 
     rng = np.random.default_rng(seed)
@@ -178,7 +176,7 @@ def goa_optimize(
             best_fit = fitness[curr_best_idx]
             best_pos = pop[curr_best_idx].copy()
 
-        # LOG SIMPLES pra você ver que está rodando
+        # LOG pra acompanhar convergência
         if (t + 1) % 10 == 0 or t == 0:
             print(f"[Iter {t+1}/{epoch}] best_fit = {best_fit:.6f}")
 
@@ -201,9 +199,6 @@ def main():
     print()
 
     # 2. Holdout fixo para a função objetivo
-    # MODO DEV:
-    #   - test_size=0.3
-    #   - stratify=y para manter a distribuição de classes
     X_train, X_val, y_train, y_val = train_test_split(
         X,
         y,
@@ -212,14 +207,13 @@ def main():
         stratify=y,
     )
 
-    # 3. Baseline com todos os atributos (usando CV leve)
+    # 3. Baseline com todos os atributos (agora com cv=5, mesmo classificador final)
     clf_full = make_classifier()
-    base_scores = cross_val_score(clf_full, X, y, cv=3, scoring="accuracy")
-    # PARA TESTES REAIS: você pode usar cv=5 aqui.
+    base_scores = cross_val_score(clf_full, X, y, cv=5, scoring="accuracy")
     base_acc = base_scores.mean()
 
     print("Baseline (todos os atributos)")
-    print("  Acurácias em cada fold (cv=3):", base_scores)
+    print("  Acurácias em cada fold (cv=5):", base_scores)
     print("  Acurácia média:", base_acc)
     print()
 
@@ -232,16 +226,8 @@ def main():
         dim=n_features,
         lb=0.0,
         ub=1.0,
-        # PARA TESTES REAIS, se quiser, pode chamar assim:
-        # best_pos, best_fit = goa_optimize(
-        #     obj_func=obj_func,
-        #     dim=n_features,
-        #     lb=0.0,
-        #     ub=1.0,
-        #     epoch=200,
-        #     pop_size=30,
-        #     seed=42,
-        # )
+        # Se quiser, pode ajustar epoch/pop_size aqui para um caso ilustrativo mais forte.
+        # epoch=50, pop_size=15 já é a configuração recomendada "leve".
     )
 
     # 6. Interpretar solução
@@ -267,7 +253,7 @@ def main():
     sel_acc = clf_sub.score(Xval_sel, y_val)
 
     print()
-    print("Acurácia média com TODOS os atributos   (cv=3):", base_acc)
+    print("Acurácia média com TODOS os atributos   (cv=5):", base_acc)
     print("Acurácia no holdout com SUBCONJUNTO    :", sel_acc)
 
 

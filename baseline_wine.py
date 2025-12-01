@@ -10,7 +10,7 @@ from sklearn.ensemble import RandomForestClassifier
 
 def main():
     # 1. Carregar o CSV do vinho tinto (UCI/Kaggle)
-    df = pd.read_csv("winequality-red.csv")  # AGORA SEM sep=";"
+    df = pd.read_csv("winequality-red.csv")
 
     print("Colunas do dataset:", df.columns.tolist())
     print("Primeiras linhas:")
@@ -29,19 +29,21 @@ def main():
     print("Valores únicos de quality (classes):", np.unique(y))
     print()
 
-    # 3. Classificador: normalização + RandomForest
+    # 3. Classificador: normalização + RandomForest (configuração final de testes)
     clf = make_pipeline(
         StandardScaler(),
         RandomForestClassifier(
-            n_estimators=200,
+            n_estimators=100,   # testes reais: floresta mais robusta, mas ainda leve
+            max_depth=10,       # profundidade moderada para controlar custo
             random_state=42,
+            n_jobs=-1,
         ),
     )
 
-    # 4. Validação cruzada 5-fold
+    # 4. Validação cruzada 5-fold (padrão mais robusto para o relatório)
     scores = cross_val_score(clf, X, y, cv=5, scoring="accuracy")
 
-    print("Acurácias em cada fold:", scores)
+    print("Acurácias em cada fold (cv=5):", scores)
     print("Acurácia média (baseline, todos atributos):", scores.mean())
 
 

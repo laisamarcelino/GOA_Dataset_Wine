@@ -1,0 +1,26 @@
+(.venv) lmsr21@h11:~/Documentos/GOA_Dataset_Wine$ python goa_wine_custom.py 
+Número de amostras: 1599
+Número de atributos: 11
+Atributos: ['fixed acidity' 'volatile acidity' 'citric acid' 'residual sugar'
+ 'chlorides' 'free sulfur dioxide' 'total sulfur dioxide' 'density' 'pH'
+ 'sulphates' 'alcohol']
+Valores únicos de quality (classes): [3 4 5 6 7 8]
+
+Baseline (todos os atributos)
+  Acurácias em cada fold (cv=5): [0.546875   0.53125    0.621875   0.571875   0.60501567]
+  Acurácia média: 0.5753781347962382
+
+[Iter 1/50] best_fit = 0.354830
+[Iter 10/50] best_fit = 0.331023
+[Iter 20/50] best_fit = 0.331023
+[Iter 30/50] best_fit = 0.331023
+[Iter 40/50] best_fit = 0.326989
+[Iter 50/50] best_fit = 0.326989
+
+Melhor fitness encontrado: 0.32698863636363634
+Número de atributos selecionados: 4
+Índices dos atributos selecionados: [ 3  6  9 10]
+Nomes dos atributos selecionados: ['residual sugar' 'total sulfur dioxide' 'sulphates' 'alcohol']
+
+Acurácia média com TODOS os atributos   (cv=5): 0.5753781347962382
+Acurácia no holdout com SUBCONJUNTO    : 0.6770833333333334
