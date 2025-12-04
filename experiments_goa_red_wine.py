@@ -5,11 +5,9 @@
 #
 # Usa as funções já definidas em goa_wine_custom.py:
 #   - ALPHA
-#   - make_classifier  (configuração final: RF 100 árvores, max_depth=10)
+#   - make_classifier
 #   - make_objective
 #   - goa_optimize
-#
-# CONFIGURAÇÃO ATUAL: testes reais, com cv=5 e N_RUNS moderado.
 
 import numpy as np
 import pandas as pd
@@ -65,15 +63,12 @@ def run_single(seed: int):
     # 4. Função objetivo baseada no holdout
     obj_func = make_objective(X_train, X_val, y_train, y_val, alpha=ALPHA)
 
-    # 5. Rodar GOA (parâmetros moderados: epoch=50, pop_size=15)
+    # 5. Rodar GOA
     best_pos, best_fit = goa_optimize(
         obj_func=obj_func,
         dim=n_features,
         lb=0.0,
         ub=1.0,
-        # Se quiser buscar mais forte:
-        # epoch=150,
-        # pop_size=25,
         seed=seed,
     )
 
@@ -95,7 +90,7 @@ def run_single(seed: int):
     clf_sub.fit(Xtr_sel, y_train)
     subset_holdout_acc = clf_sub.score(Xval_sel, y_val)
 
-    # 8. Acurácia com subconjunto em CV (cv=5) - métrica principal pro relatório
+    # 8. Acurácia com subconjunto em CV (cv=5)
     clf_cv = make_classifier()
     subset_cv_scores = cross_val_score(
         clf_cv, X[:, mask], y, cv=5, scoring="accuracy"
@@ -117,9 +112,6 @@ def run_single(seed: int):
 
 
 def main():
-    # Quantas execuções queremos?
-    # Testes reais: 10–20 execuções.
-    # Aqui mantemos 10 por custo; se der, pode subir para 15 ou 20.
     N_RUNS = 10
 
     seeds = list(range(1, N_RUNS + 1))

@@ -5,12 +5,6 @@
 #
 # CSV esperado:
 #   - "winequality-red.csv" na mesma pasta
-#   - separador: vírgula (",")
-#
-# CONFIGURAÇÃO ATUAL: testes reais, ainda com custo moderado.
-# - RandomForest mais robusto (100 árvores, max_depth=10)
-# - Baseline com cv=5
-# - GOA com epoch=50, pop_size=15
 
 import numpy as np
 import pandas as pd
@@ -28,11 +22,6 @@ ALPHA = 0.9
 def make_classifier():
     """
     Classificador base: pipeline (padronização + RandomForest).
-
-    Configuração final para testes reais:
-      - n_estimators=100
-      - max_depth=10 (limitado para controlar custo)
-      - n_jobs=-1 para usar todos os cores disponíveis
     """
     clf = make_pipeline(
         StandardScaler(),
@@ -60,9 +49,6 @@ def make_objective(X_train, X_val, y_train, y_val, alpha=ALPHA):
           1) seleciona colunas pelo mask
           2) treina o classificador no train
           3) mede acurácia no val
-
-    Para experimentos ainda mais robustos, você poderia substituir o holdout por
-    validação cruzada interna, mas isso aumentaria bastante o custo computacional.
     """
 
     n_features = X_train.shape[1]
@@ -102,25 +88,14 @@ def goa_optimize(
     dim,
     lb=0.0,
     ub=1.0,
-    epoch=50,      # testes reais: ainda moderado
-    pop_size=15,   # testes reais: população pequena para controlar o tempo
+    epoch=50,
+    pop_size=15,
     c_max=1.0,
     c_min=0.00004,
     f=0.5,
     l=1.5,
     seed=42,
 ):
-    """
-    Implementação simples do GOA contínuo em [lb, ub]^dim.
-
-    Configuração sugerida para testes reais:
-      - epoch=50
-      - pop_size=15
-
-    Se desejar uma busca mais intensa (custo maior), pode aumentar:
-      - epoch para ~150–200
-      - pop_size para ~25–30
-    """
 
     rng = np.random.default_rng(seed)
 
@@ -207,7 +182,7 @@ def main():
         stratify=y,
     )
 
-    # 3. Baseline com todos os atributos (agora com cv=5, mesmo classificador final)
+    # 3. Baseline com todos os atributos (cv=5, mesmo classificador final)
     clf_full = make_classifier()
     base_scores = cross_val_score(clf_full, X, y, cv=5, scoring="accuracy")
     base_acc = base_scores.mean()
@@ -226,8 +201,6 @@ def main():
         dim=n_features,
         lb=0.0,
         ub=1.0,
-        # Se quiser, pode ajustar epoch/pop_size aqui para um caso ilustrativo mais forte.
-        # epoch=50, pop_size=15 já é a configuração recomendada "leve".
     )
 
     # 6. Interpretar solução
